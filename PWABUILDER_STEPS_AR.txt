@@ -1,0 +1,15 @@
+# خطوات رفع تطبيق «يومي» عبر PWABuilder إلى Google Play
+
+1. عدّل سطر البريد الإلكتروني في آخر ملف `privacy.html` وضع بريدك الحقيقي.
+2. ارفع محتويات هذا المجلد بالكامل على استضافة HTTPS مجانية مثل:
+   - Netlify Drop: https://app.netlify.com/drop
+   - أو GitHub Pages
+3. انسخ رابط موقعك بعد الرفع وتأكد إن رابط سياسة الخصوصية شغال على:
+   `https://YOUR-SITE/privacy.html`
+4. افتح موقع https://www.pwabuilder.com/ والصق رابط موقعك، ثم اضغط Start.
+5. لما يخلص الفحص، اختار **Package for Stores** ثم **Android (Google Play)**.
+6. عبّي بيانات الحزمة (Package ID مثلاً `com.yourname.yawmi`، اسم التطبيق: `يومي`)، واضغط **Generate** لتحميل ملف `.zip` فيه ملف `app-release-signed.aab`.
+7. **خطوة مهمة لإخفاء شريط المتصفح:** جوه الملف اللي حملته من PWABuilder هتلاقي ملف `assetlinks.json`. ارفعه داخل مجلد اسمه `.well-known/` على موقعك بحيث يفتح على:
+   `https://YOUR-SITE/.well-known/assetlinks.json`
+8. ارفع ملف `app-release-signed.aab` على Google Play Console في مسار الاختبار المغلق (Closed Testing)، وضع رابط `privacy.html` في خانة Privacy Policy.
+9. أكمل 12 مختبر لمدة 14 يوم متواصل، وبعدها قدّم طلب النشر العام (Production Access).

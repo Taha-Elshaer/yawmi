@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>يومي — مهامك، صحتك، وإنجازك</title>
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="يومي" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Cpath d='M62 99l24 24 46-52' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Cpath d='M62 99l24 24 46-52' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            cream: '#f7f8f5',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: #f6f7f4;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.dark body {
+      background-color: #0f172a;
+      color: #e2e8f0;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e6e8e1;
+      border-radius: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: all 0.2s ease;
+    }
+    html.dark .card {
+      background: #1e293b;
+      border-color: #334155;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .task-card:hover {
+      border-color: #99f6e4;
+      transform: translateY(-1px);
+    }
+    html.dark .task-card:hover {
+      border-color: #0f766e;
+    }
+    .task-done {
+      opacity: 0.72;
+      background-color: #f8faf9;
+    }
+    html.dark .task-done {
+      background-color: #162032;
+    }
+    .check-pop {
+      animation: checkPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .slide-in {
+      animation: slideIn 0.28s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-in {
+      animation: toastIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ring-progress {
+      transition: stroke-dashoffset 0.5s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-20 sm:pb-10">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">يومي</h1>
+            <span id="live-clock" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200 tabular-nums">--:--</span>
+          </div>
+          <p id="greeting-date" class="text-xs text-slate-500 dark:text-slate-400 truncate">جاري التحميل...</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Sound theme selector (desktop) -->
+        <select id="sound-theme" aria-label="نغمة الإنجاز" class="hidden sm:block text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="chime">نغمة هادئة</option>
+          <option value="bell">جرس إنجاز</option>
+          <option value="marimba">ماريمبا</option>
+        </select>
+
+        <!-- Sound toggle -->
+        <button id="btn-sound-toggle" title="تشغيل/كتم الأصوات التفاعلية" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-brand-700 dark:text-brand-300 transition">
+          <i data-lucide="volume-2" class="w-4 h-4" id="sound-icon"></i>
+        </button>
+
+        <!-- Notification toggle -->
+        <button id="btn-notif-toggle" title="تفعيل التنبيهات" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-amber-600 dark:text-amber-400 transition relative">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notif-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+
+        <!-- Install App (PWA) button -->
+        <button id="btn-install-app" title="تثبيت التطبيق على الموبايل" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-brand-200 dark:border-brand-700 bg-brand-50 dark:bg-brand-900/30 hover:bg-brand-100 dark:hover:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-xs font-bold transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">تثبيت</span>
+        </button>
+
+        <!-- Dark mode toggle -->
+        <button id="btn-theme-toggle" title="الوضع الليلي" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-300 transition">
+          <i data-lucide="moon" class="w-4 h-4" id="theme-icon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Tabs -->
+    <nav class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto no-scrollbar pb-0">
+      <button data-tab="tasks" class="tab-btn active flex items-center gap-1.5 px-4 py-2.5 text-sm font-bold border-b-2 border-brand-600 text-brand-700 dark:text-brand-300 whitespace-nowrap transition">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        <span>مهام اليوم</span>
+        <span id="tab-tasks-badge" class="text-[11px] font-bold px-1.5 py-0.2 rounded-full bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-200">0/0</span>
+      </button>
+      <button data-tab="wellness" class="tab-btn flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition">
+        <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+        <span>حالتي ونصايح</span>
+      </button>
+      <button data-tab="nutrition" class="tab-btn flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition">
+        <i data-lucide="apple" class="w-4 h-4"></i>
+        <span>الوجبات والفواكه</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Upcoming Reminder Banner (appears dynamically when a reminder fires) -->
+    <div id="reminder-banner" class="hidden toast-in card p-3.5 border-amber-300 dark:border-amber-600/60 bg-amber-50 dark:bg-amber-900/25 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 animate-bounce">
+          <i data-lucide="alarm-clock" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-amber-800 dark:text-amber-300">تذكير بمهمة الآن</p>
+          <p id="reminder-banner-text" class="text-sm font-bold text-slate-900 dark:text-white truncate"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="reminder-done-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white transition">أنجزتها!</button>
+        <button id="reminder-dismiss-btn" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-white transition">إغلاق</button>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 1: TASKS ===================== -->
+    <section id="tab-tasks" class="tab-panel space-y-5 slide-in">
+
+      <!-- Top Summary + Daily Tip Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Progress Card -->
+        <div class="card p-4 lg:col-span-4 flex items-center gap-4">
+          <div class="relative w-20 h-20 shrink-0">
+            <svg class="w-20 h-20" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="8" class="text-slate-100 dark:text-slate-700"></circle>
+              <circle id="progress-ring" cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" class="ring-progress text-brand-600 dark:text-brand-400"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="progress-pct" class="text-lg font-extrabold text-slate-900 dark:text-white leading-none">0%</span>
+            </div>
+          </div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">إنجاز اليوم</p>
+            <p id="progress-summary" class="text-base font-bold text-slate-900 dark:text-white">0 من 7 مهام</p>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 font-semibold">
+                <i data-lucide="zap" class="w-3 h-3"></i>
+                <span id="points-count">0</span> نقطة
+              </span>
+              <span id="water-mini" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 font-semibold cursor-pointer" title="انتقل لمتتبع المياه">
+                <i data-lucide="droplets" class="w-3 h-3"></i>
+                <span id="water-mini-count">0/8</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Tip Card -->
+        <div class="card p-4 lg:col-span-5 bg-gradient-to-l from-brand-50/90 to-white dark:from-brand-900/25 dark:to-slate-800 border-brand-200/70 dark:border-brand-800/60 flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-brand-600/10 text-brand-700 dark:text-brand-300 flex items-center justify-center">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+              </span>
+              <span class="text-xs font-bold text-brand-800 dark:text-brand-300">نصيحة اليوم ليك</span>
+            </div>
+            <button id="btn-next-tip" class="text-xs font-semibold text-brand-700 dark:text-brand-300 hover:underline flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>نصيحة تانية</span>
+            </button>
+          </div>
+          <p id="daily-tip-text" class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">ابدأ بأصعب مهمة في يومك (زي الشوب دروينج أو الحصر) وإنت لسه مركز وهادي، والباقي هيمشي بسلاسة.</p>
+          <p id="daily-tip-tag" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">مناسبة لروتينك اليومي</p>
+        </div>
+
+        <!-- Quick Mood Check-in Card -->
+        <div class="card p-4 lg:col-span-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">إزيك النهارده؟</span>
+            <button id="btn-open-wellness" class="text-[11px] font-bold text-brand-600 dark:text-brand-400 hover:underline">التفاصيل</button>
+          </div>
+          <div id="quick-mood-row" class="flex items-center justify-between gap-1">
+            <button data-quick-mood="great" title="ممتاز ونشيط" class="quick-mood-btn flex-1 py-1.5 rounded-lg text-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition">😄</button>
+            <button data-quick-mood="good" title="كويس ومستقر" class="quick-mood-btn flex-1 py-1.5 rounded-lg text-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition">🙂</button>
+            <button data-quick-mood="calm" title="هادي ومرتاح" class="quick-mood-btn flex-1 py-1.5 rounded-lg text-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition">😌</button>
+            <button data-quick-mood="tired" title="تعبان أو مرهق" class="quick-mood-btn flex-1 py-1.5 rounded-lg text-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition">😴</button>
+            <button data-quick-mood="stressed" title="متوتر أو مضغوط" class="quick-mood-btn flex-1 py-1.5 rounded-lg text-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition">😣</button>
+          </div>
+          <p id="quick-mood-feedback" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">اضغط على الإيموجي وسجل حالتك.</p>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="card p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+            <input id="task-search" type="text" placeholder="ابحث في مهام اليوم..." class="w-full pr-9 pl-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-800 dark:text-slate-100" />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select id="status-filter" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">كل المهام</option>
+              <option value="pending">المتبقية</option>
+              <option value="done">المنجزة</option>
+            </select>
+
+            <button id="btn-add-task" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>مهمة جديدة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div id="category-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div id="tasks-container" class="space-y-2.5">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div id="tasks-empty" class="hidden card p-8 text-center space-y-2">
+        <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
+          <i data-lucide="inbox" class="w-6 h-6"></i>
+        </div>
+        <p class="font-bold text-slate-700 dark:text-slate-200">مفيش مهام مطابقة للفلتر ده</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">جرب تغيّر الفلتر أو تضيف مهمة جديدة ليومك.</p>
+      </div>
+
+      <!-- Footer utility bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2">
+          <i data-lucide="save" class="w-3.5 h-3.5 text-brand-600"></i>
+          <span>كل تعديلاتك بتتحفظ تلقائياً على جهازك.</span> <a href="./privacy.html" class="underline text-brand-700 dark:text-brand-400 font-semibold mr-1">سياسة الخصوصية</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btn-test-sound" class="inline-flex items-center gap-1 font-semibold text-brand-700 dark:text-brand-400 hover:underline">
+            <i data-lucide="music" class="w-3.5 h-3.5"></i>
+            <span>اختبر صوت الإنجاز</span>
+          </button>
+          <button id="btn-reset-day" class="inline-flex items-center gap-1 font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>إعادة ضبط يوم جديد</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: WELLNESS & TIPS ===================== -->
+    <section id="tab-wellness" class="tab-panel hidden space-y-5 slide-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Check-in Form -->
+        <div class="card p-5 lg:col-span-7 space-y-5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 dark:text-white">اطمن على حالتك الصحية والنفسية</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">قولي حاسس بإيه النهارده عشان أديلك نصايح تناسب طاقتك ومزاجك</p>
+            </div>
+          </div>
+
+          <!-- Mood -->
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200">1. حالتك النفسية ومزاجك دلوقتي؟</label>
+            <div id="wellness-mood-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Energy Slider -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="energy-range" class="text-sm font-bold text-slate-800 dark:text-slate-200">2. مستوى طاقتك الجسدية</label>
+              <span id="energy-label" class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-200">7 / 10</span>
+            </div>
+            <input id="energy-range" type="range" min="1" max="10" value="7" class="w-full accent-brand-600 cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>مرهق جداً</span>
+              <span>متوسط</span>
+              <span>نشيط وفائق التركيز</span>
+            </div>
+          </div>
+
+          <!-- Sleep hours -->
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200">3. نمت كام ساعة تقريباً؟</label>
+            <div id="sleep-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button data-sleep="lt5" class="sleep-btn py-2 px-3 rounded-xl border text-xs font-bold transition">أقل من 5 ساعات</button>
+              <button data-sleep="5to6" class="sleep-btn py-2 px-3 rounded-xl border text-xs font-bold transition">5 – 6 ساعات</button>
+              <button data-sleep="7to8" class="sleep-btn py-2 px-3 rounded-xl border text-xs font-bold transition">7 – 8 ساعات</button>
+              <button data-sleep="gt8" class="sleep-btn py-2 px-3 rounded-xl border text-xs font-bold transition">أكثر من 8 ساعات</button>
+            </div>
+          </div>
+
+          <!-- Physical State Tags -->
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-slate-800 dark:text-slate-200">4. علامات سريعة (اختياري)</label>
+            <div id="state-tags" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Note -->
+          <div class="space-y-1.5">
+            <label for="wellness-note" class="text-sm font-bold text-slate-800 dark:text-slate-200">5. حاجة حابب تفضفض بيها أو تفكر نفسك بيها؟</label>
+            <textarea id="wellness-note" rows="2" placeholder="مثلاً: ناوي أخلص شوب دروينج الأعمدة النهارده من غير استعجال..." class="w-full p-3 rounded-xl text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-800 dark:text-slate-100 resize-none"></textarea>
+          </div>
+
+          <button id="btn-save-wellness" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>احفظ حالتي وطلّعلي نصايح مناسبة</span>
+          </button>
+        </div>
+
+        <!-- Side Column: Response + Water + Tips -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Personalized Response Card -->
+          <div id="wellness-response-card" class="card p-5 bg-gradient-to-br from-brand-50 to-emerald-50/40 dark:from-brand-900/30 dark:to-slate-800 border-brand-200/80 dark:border-brand-800/60 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span id="response-emoji" class="text-2xl">🙂</span>
+              <div>
+                <h3 id="response-title" class="text-sm font-extrabold text-brand-900 dark:text-brand-200">يومك في إيدك</h3>
+                <p id="response-time" class="text-[11px] text-slate-500 dark:text-slate-400">لم يتم تسجيل تقييم اليوم بعد</p>
+              </div>
+            </div>
+            <p id="response-body" class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">سجّل حالتك الصحية والنفسية في اليمين وهقولك خطة بسيطة ونصايح عملية تمشي عليها النهارده بما يناسب طاقتك.</p>
+          </div>
+
+          <!-- Water Tracker -->
+          <div class="card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="droplets" class="w-5 h-5 text-sky-500"></i>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">شرب المياه اليومي</h3>
+              </div>
+              <span id="water-label" class="text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-900/30 px-2.5 py-0.5 rounded-full">0 / 8 أكواب</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">اضغط على الكوباية كل ما تشرب مية — مهمة جداً لتركيزك في الشوب دروينج والحصر!</p>
+            <div id="water-cups" class="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-4 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Daily Tailored Tips List -->
+          <div class="card p-5 space-y-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-amber-500"></i>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">نصايح يومية متفصلة ليك</h3>
+            </div>
+            <div id="tailored-tips-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: NUTRITION & FRUITS ===================== -->
+    <section id="tab-nutrition" class="tab-panel hidden space-y-6 slide-in">
+      <!-- Season Hero Banner -->
+      <div class="card p-5 bg-gradient-to-l from-emerald-600 to-teal-700 text-white border-0 overflow-hidden relative">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm">
+              <i data-lucide="snowflake" class="w-3.5 h-3.5"></i>
+              <span>موسم الشتاء في مصر (ديسمبر)</span>
+            </div>
+            <h2 class="text-xl font-extrabold">أكلك الصحي وفواكه الموسم</h2>
+            <p class="text-sm text-teal-50 max-w-xl">وجبات عملية وخفيفة تديك طاقة وتركيز في المذاكرة والكتابة والهندسة، مع فواكه الشتاء الطازة المتوفرة حالياً في السوق.</p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center shrink-0 min-w-[130px]">
+            <p class="text-xs text-teal-100 font-semibold">حصص الفاكهة اليوم</p>
+            <p id="fruit-servings-count" class="text-2xl font-extrabold tabular-nums">0 / 3</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seasonal Fruits Grid -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>🍊</span>
+            <span>فواكه الشتاء الموسمية</span>
+          </h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">اضغط على الفاكهة لتسجيل أكلها اليوم</span>
+        </div>
+        <div id="fruits-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Healthy Meals Section -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>🥗</span>
+            <span>اقتراحات وجبات صحية يومية</span>
+          </h3>
+          <div id="meal-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button data-meal-filter="all" class="meal-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-brand-600 text-white transition">الكل</button>
+            <button data-meal-filter="breakfast" class="meal-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">فطار</button>
+            <button data-meal-filter="lunch" class="meal-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">غداء</button>
+            <button data-meal-filter="dinner" class="meal-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">عشاء</button>
+            <button data-meal-filter="snack" class="meal-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">سناكس</button>
+          </div>
+        </div>
+        <div id="meals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add / Edit Task Modal -->
+  <div id="task-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="card w-full max-w-md p-5 space-y-4 toast-in bg-white dark:bg-slate-800">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">إضافة مهمة جديدة</h3>
+        <button id="modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="task-form" class="space-y-3.5">
+        <input type="hidden" id="edit-task-id" />
+
+        <div class="space-y-1">
+          <label for="input-title" class="text-xs font-bold text-slate-700 dark:text-slate-300">اسم المهمة *</label>
+          <input id="input-title" type="text" required placeholder="مثلاً: تطبيق شوب دروينج كمرات" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="input-category" class="text-xs font-bold text-slate-700 dark:text-slate-300">التصنيف</label>
+            <select id="input-category" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+              <option value="engineering">هندسة وتطوير</option>
+              <option value="reading">قراءة وكتابة</option>
+              <option value="spiritual">روحانيات وأذكار</option>
+              <option value="health">صحة وتغذية</option>
+              <option value="personal">شخصي</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label for="input-priority" class="text-xs font-bold text-slate-700 dark:text-slate-300">الأولوية</label>
+            <select id="input-priority" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+              <option value="high">عالية</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="low">عادية</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 items-end">
+          <div class="space-y-1">
+            <label for="input-time" class="text-xs font-bold text-slate-700 dark:text-slate-300">وقت التذكير</label>
+            <input id="input-time" type="time" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" />
+          </div>
+          <label class="flex items-center gap-2 py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer">
+            <input id="input-reminder" type="checkbox" checked class="w-4 h-4 accent-brand-600 rounded" />
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">تفعيل التذكير</span>
+          </label>
+        </div>
+
+        <div class="space-y-1">
+          <label for="input-notes" class="text-xs font-bold text-slate-700 dark:text-slate-300">ملاحظة / تفاصيل المهمة</label>
+          <textarea id="input-notes" rows="2" placeholder="خطوة صغيرة واضحة تسهل عليك البدء..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">حفظ المهمة</button>
+          <button type="button" id="modal-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-600 transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="card w-full max-w-sm p-5 space-y-4 toast-in bg-white dark:bg-slate-800 text-center">
+      <div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 mx-auto flex items-center justify-center">
+        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">بدء يوم جديد؟</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">هنرجّع علامة الصح من كل المهام ونصفّر عداد المية والفاكهة، مع الاحتفاظ بكل مهامك وتعديلاتك.</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-confirm-reset" class="flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition">أيوه، ابدأ يوم جديد</button>
+        <button id="btn-cancel-reset" class="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App (PWA) Modal -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="card w-full max-w-md p-5 space-y-4 toast-in bg-white dark:bg-slate-800">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">تثبيت «يومي» على الموبايل</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">هيشتغل معاك كأبلكيشن مستقل على الشاشة الرئيسية</p>
+          </div>
+        </div>
+        <button id="install-modal-close" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <button id="btn-trigger-native-install" class="hidden w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>تثبيت التطبيق الآن</span>
+      </button>
+
+      <div class="space-y-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/80 dark:border-emerald-800/50 space-y-1">
+          <p class="font-extrabold text-emerald-800 dark:text-emerald-300">📱 على أندرويد (Chrome)</p>
+          <p>افتح رابط التطبيق، اضغط على الثلاث نقاط <strong>⋮</strong> أعلى المتصفح، ثم اختر <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-900/20 border border-sky-200/80 dark:border-sky-800/50 space-y-1">
+          <p class="font-extrabold text-sky-800 dark:text-sky-300">🍎 على آيفون (Safari)</p>
+          <p>افتح رابط التطبيق في سفاري، اضغط على زر المشاركة <strong>Share</strong> بالأسفل، ثم اختر <strong>«إضافة إلى الشاشة الرئيسية / Add to Home Screen»</strong>.</p>
+        </div>
+
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">ملاحظة: لتفعيل التثبيت والعمل أوفلاين، ارفع مجلد الحزمة (<strong>index.html</strong> + <strong>manifest.json</strong> + <strong>sw.js</strong>) على استضافة مجانية مثل <strong>Netlify Drop</strong> أو <strong>GitHub Pages</strong>.</p>
+      </div>
+
+      <button id="install-modal-ok" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-600 transition">تمام، فهمت</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ===================== CONSTANTS & DATA =====================
+    const STORAGE_KEY = 'yawmi_todo_app_v1';
+
+    const CATEGORIES = {
+      all: { label: 'الكل', icon: 'layers', color: 'slate' },
+      spiritual: { label: 'روحانيات وأذكار', icon: 'moon-star', color: 'emerald' },
+      engineering: { label: 'هندسة وتطوير', icon: 'compass', color: 'indigo' },
+      reading: { label: 'قراءة وكتابة', icon: 'book-open', color: 'amber' },
+      health: { label: 'صحة وتغذية', icon: 'heart', color: 'rose' },
+      personal: { label: 'شخصي', icon: 'user', color: 'sky' },
+    };
+
+    const CATEGORY_BADGE = {
+      spiritual: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/60',
+      engineering: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800/60',
+      reading: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/60',
+      health: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800/60',
+      personal: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800/60',
+    };
+
+    const PRIORITY_INFO = {
+      high: { label: 'أولوية عالية', cls: 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/30' },
+      medium: { label: 'متوسطة', cls: 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30' },
+      low: { label: 'عادية', cls: 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/60' },
+    };
+
+    const DEFAULT_TASKS = [
+      {
+        id: 't-adhkar-am',
+        title: 'الأذكار الصباحية',
+        category: 'spiritual',
+        priority: 'high',
+        time: '07:00',
+        reminder: true,
+        notes: 'بداية يومك بالسكينة والبركة — 5 دقايق تكفي تفرق في يومك كله.',
+        completed: false,
+      },
+      {
+        id: 't-quran',
+        title: 'قراءة القرآن الكريم',
+        category: 'spiritual',
+        priority: 'high',
+        time: '07:30',
+        reminder: true,
+        notes: 'وردك اليومي ولو صفحة واحدة بتدبر وهدوء.',
+        completed: false,
+      },
+      {
+        id: 't-shop-drawing',
+        title: 'تعلم الشوب دروينج (Shop Drawing)',
+        category: 'engineering',
+        priority: 'high',
+        time: '10:00',
+        reminder: true,
+        notes: 'طبق تفريدة حديد أو لوحة تنفيذية صغيرة النهارده بإيدك.',
+        completed: false,
+      },
+      {
+        id: 't-qs',
+        title: 'تعلم الحصر الهندسي (Quantity Surveying)',
+        category: 'engineering',
+        priority: 'high',
+        time: '12:30',
+        reminder: true,
+        notes: 'راجع بند حصر واحد (خرسانة / مباني / تشطيبات) واعمل جدول Excel بسيط.',
+        completed: false,
+      },
+      {
+        id: 't-writing',
+        title: 'الكتابة اليومية',
+        category: 'reading',
+        priority: 'medium',
+        time: '16:30',
+        reminder: true,
+        notes: 'اكتب 100-200 كلمة عن فكرة في دماغك، يومياتك، أو ملخص للي اتعلمته.',
+        completed: false,
+      },
+      {
+        id: 't-adhkar-pm',
+        title: 'الأذكار المسائية',
+        category: 'spiritual',
+        priority: 'high',
+        time: '18:00',
+        reminder: true,
+        notes: 'حافظ على أذكار المساء مع كوباية دافية قبل المغرب أو بعده.',
+        completed: false,
+      },
+      {
+        id: 't-reading',
+        title: 'القراءة اليومية',
+        category: 'reading',
+        priority: 'medium',
+        time: '20:30',
+        reminder: true,
+        notes: '20 دقيقة قراءة مركزة في كتابك الحالي بعيد عن الموبايل.',
+        completed: false,
+      },
+    ];
+
+    const MOODS = [
+      { id: 'great', emoji: '😄', label: 'ممتاز ونشيط', color: 'emerald', replyTitle: 'ما شاء الله! طاقتك النهارده عالية', reply: 'استغل النشاط ده في المهام اللي محتاجة تركيز عميق زي الشوب دروينج والحصر، واختم بوجبة خفيفة ومية كفاية.' },
+      { id: 'good', emoji: '🙂', label: 'كويس ومستقر', color: 'teal', replyTitle: 'يوم متوازن وجميل', reply: 'حالتك مستقرة ومثالية للإنجاز الهادئ. امشي على جدولك بخطوات ثابتة وكافئ نفسك بفاكهة شتوية بين الجلسات.' },
+      { id: 'calm', emoji: '😌', label: 'هادي ومرتاح', color: 'sky', replyTitle: 'صفاء ذهن يفتح النفس', reply: 'ده أحسن مزاج لقراءة القرآن، القراءة العميقة، والكتابة. خلي وتيرتك هادية ومستمتع بكل مهمة بتخلصها.' },
+      { id: 'tired', emoji: '😴', label: 'تعبان أو مرهق', color: 'amber', replyTitle: 'خُد بالك من نفسك النهارده', reply: 'الإرهاق مش ضعف. اختار أهم مهمتين بس النهارده (مثلاً الأذكار + جزء صغير من الحصر أو القراءة)، اشرب مية، وخذ قيلولة قصيرة 20 دقيقة.' },
+      { id: 'stressed', emoji: '😣', label: 'متوتر أو مضغوط', color: 'rose', replyTitle: 'خد نفس عميق — مش لازم كل حاجة تخلص دلوقتي', reply: 'قسّم أي مهمة تقيلة لـ 15 دقيقة بس. ابدأ بالأذكار أو آية قصيرة تهدي قلبك، واشرب مشروب دافي قبل ما تكمل.' },
+    ];
+
+    const STATE_TAGS = [
+      'نوم كويس',
+      'شربت مية',
+      'صداع خفيف',
+      'محتاج استراحة',
+      'شد عضلي / ظهر',
+      'تركيز عالي',
+      'تمشية خفيفة',
+      'تشتت بسيط',
+    ];
+
+    const TIPS_LIBRARY = [
+      { category: 'engineering', tag: 'شوب دروينج', text: 'في تعلم الشوب دروينج، ارسم تفريدة عنصر واحد صح 100% أحسن ما تشوف 5 ساعات فيديوهات من غير ما تطبّق بإيدك.' },
+      { category: 'engineering', tag: 'حصر هندسي', text: 'لما تتدرب على الحصر، اكتب المعادلة والوحدة جنب كل رقم في الإكسيل — الدقة بتتعود عليها من البداية.' },
+      { category: 'spiritual', tag: 'روحانيات', text: 'ربط الأذكار والقرآن بوقت ثابت (زي بعد الفجر أو قبل العشاء) بيحولها لعادة ثابتة من غير ما تحتاج تفكر كتير.' },
+      { category: 'reading', tag: 'الكتابة والقراءة', text: 'لو مش عارف تبدأ كتابة، اكتب سطر واحد بس يصف يومك أو حاجة اتعلمتها النهارده، والموضوع هيكمل لوحده.' },
+      { category: 'health', tag: 'صحة المكتب', text: 'كل 45 دقيقة قدام الكمبيوتر، قوم افرد ضهرك وابعد عينك عن الشاشة 20 ثانية وبص لحاجة بعيدة.' },
+      { category: 'tired', tag: 'وقت الإرهاق', text: 'الاستمرارية الصغيرة أهم من الكمال. 10 دقايق قراءة أو حصر وأنت تعبان أحسن بكتير من الصفر.' },
+      { category: 'stressed', tag: 'تخفيف الضغط', text: 'لو حسيت بضغط، اكتب كل اللي في دماغك على ورق، واختار خطوة واحدة صغيرة بس تعملها في الربع ساعة الجاية.' },
+      { category: 'great', tag: 'طاقة عالية', text: 'حط أصعب مهمة في يومك أول ما تقعد، ومتفتحش السوشيال ميديا قبل ما تخلص أول ساعة شغل مركّز.' },
+      { category: 'health', tag: 'تغذية الشتاء', text: 'في الشتاء إحساس العطش بيقل، فخلي إزازة مية جنبك على المكتب طول ما إنت بتذاكر أو بترسم.' },
+      { category: 'reading', tag: 'القراءة', text: 'حط علامة صغيرة جنب أي فكرة تعجبك في الكتاب، واكتبها في جلسة الكتابة اليومية بكلامك إنت.' },
+    ];
+
+    const WINTER_FRUITS = [
+      { id: 'f-orange', name: 'البرتقال', emoji: '🍊', benefit: 'فيتامين C عالي ومناعة', time: 'بعد الفطار أو سناك' },
+      { id: 'f-mandarin', name: 'اليوسفي', emoji: '🍊', benefit: 'مضادات أكسدة ونشاط', time: 'سناك وقت المذاكرة' },
+      { id: 'f-guava', name: 'الجوافة', emoji: '🍐', benefit: 'أعلى مصدر فيتامين C وألياف', time: 'بين الفطار والغداء' },
+      { id: 'f-pomegranate', name: 'الرمان', emoji: '🍎', benefit: 'مفيد للقلب والدورة الدموية', time: 'بعد الغداء بساعة' },
+      { id: 'f-banana', name: 'الموز', emoji: '🍌', benefit: 'بوتاسيوم وطاقة سريعة للمخ', time: 'قبل الشوب دروينج أو التمرين' },
+      { id: 'f-strawberry', name: 'الفراولة', emoji: '🍓', benefit: 'سعرات قليلة وفيتامينات', time: 'سناك مسائي خفيف' },
+      { id: 'f-apple', name: 'التفاح', emoji: '🍏', benefit: 'شبع وتركيز لفترة أطول', time: 'سناك العصر' },
+      { id: 'f-kiwi', name: 'الكيوي', emoji: '🥝', benefit: 'يدعم الهضم والمناعة', time: 'بعد العشاء بساعة' },
+    ];
+
+    const HEALTHY_MEALS = [
+      {
+        id: 'm1',
+        type: 'breakfast',
+        typeLabel: 'فطار',
+        title: 'فول بالزيت والليمون + بيضة مسلوقة',
+        desc: 'مع خيار وطماطم ونص رغيف بلدي — بروتين عالي يشبّعك طول الصبح ويدي تركيز.',
+        prep: '10 دقايق',
+        tag: 'طاقة للتركيز',
+      },
+      {
+        id: 'm2',
+        type: 'breakfast',
+        typeLabel: 'فطار',
+        title: 'شوفان دافي باللبن والموز والقرفة',
+        desc: 'وجبة شتوية دافية وسريعة، ممكن تضيف معلقة عسل نحل أو شوية مكسرات.',
+        prep: '7 دقايق',
+        tag: 'دافي ومشبع',
+      },
+      {
+        id: 'm3',
+        type: 'breakfast',
+        typeLabel: 'فطار',
+        title: 'جبنة قريش بالزعتر وزيت الزيتون',
+        desc: 'مع فلفل ألوان وطماطم ورغيف عيش أسمر — بروتين خفيف ومفيد للعضلات.',
+        prep: '5 دقايق',
+        tag: 'بروتين عالي',
+      },
+      {
+        id: 'm4',
+        type: 'lunch',
+        typeLabel: 'غداء',
+        title: 'فراخ مشوية أو مسلوقة + رز بسمتي وسلطة',
+        desc: 'سلطة خضرا بالليمون وبروتين نضيف يخلّيك تكمل يومك من غير خمول بعد الأكل.',
+        prep: '30 دقيقة',
+        tag: 'متوازن وخفيف',
+      },
+      {
+        id: 'm5',
+        type: 'lunch',
+        typeLabel: 'غداء',
+        title: 'سمك مشوي (بلطي أو ماكريل) + سلطة',
+        desc: 'أوميجا 3 ممتازة للذاكرة والتركيز مع 5-6 معالق رز صيادية.',
+        prep: '30 دقيقة',
+        tag: 'مفيد للذهن',
+      },
+      {
+        id: 'm6',
+        type: 'lunch',
+        typeLabel: 'غداء',
+        title: 'شوربة عدس دافية + سلطة خضرا',
+        desc: 'وجبة شتوية مصرية مثالية، غنية بالبروتين النباتي والحديد وتدفيك.',
+        prep: '25 دقيقة',
+        tag: 'شتوي وغني',
+      },
+      {
+        id: 'm7',
+        type: 'dinner',
+        typeLabel: 'عشاء',
+        title: 'زبادي يوناني أو عادي + بذور شيا/فراولة',
+        desc: 'خفيف جداً على المعدة قبل النوم ويساعد على هضم مريح ونوم أعمق.',
+        prep: '3 دقايق',
+        tag: 'خفيف قبل النوم',
+      },
+      {
+        id: 'm8',
+        type: 'dinner',
+        typeLabel: 'عشاء',
+        title: 'بيض أومليت بالسبانخ أو الخضار',
+        desc: 'مع سلطة خفيفة بدون عيش كتير — يشبّعك من غير تقل بالليل.',
+        prep: '10 دقايق',
+        tag: 'بروتين مسائي',
+      },
+      {
+        id: 'm9',
+        type: 'snack',
+        typeLabel: 'سناك',
+        title: 'حفنة مكسرات نية + برتقالة أو تفاحة',
+        desc: 'مثالي بين جلسة الشوب دروينج والحصر بدل الحلويات والمقليات.',
+        prep: 'دقيقة',
+        tag: 'تركيز فوري',
+      },
+      {
+        id: 'm10',
+        type: 'snack',
+        typeLabel: 'سناك',
+        title: 'بطاطا مشوية بالقرفة',
+        desc: 'سناك شتوي طبيعي ومشبع بيدي طاقة ثابتة بدون هبوط مفاجئ.',
+        prep: '20 دقيقة',
+        tag: 'طاقة شتوية',
+      },
+    ];
+
+    // ===================== STATE =====================
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function defaultState() {
+      return {
+        dateKey: getTodayKey(),
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        soundEnabled: true,
+        soundTheme: 'chime',
+        darkMode: false,
+        notificationsEnabled: false,
+        waterCups: 0,
+        eatenFruits: [],
+        firedReminders: [],
+        tipIndex: 0,
+        wellness: {
+          mood: null,
+          energy: 7,
+          sleep: '7to8',
+          tags: [],
+          note: '',
+          updatedAt: null,
+        },
+        activeTab: 'tasks',
+        activeCategory: 'all',
+        statusFilter: 'all',
+        mealFilter: 'all',
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const merged = { ...defaultState(), ...parsed };
+        merged.wellness = { ...defaultState().wellness, ...(parsed.wellness || {}) };
+        // Auto-reset daily trackers if a new day started (keep tasks & edits)
+        if (merged.dateKey !== getTodayKey()) {
+          merged.dateKey = getTodayKey();
+          merged.waterCups = 0;
+          merged.eatenFruits = [];
+          merged.firedReminders = [];
+          merged.tasks = (merged.tasks || []).map(t => ({ ...t, completed: false }));
+          merged.wellness.updatedAt = null;
+        }
+        return merged;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let lastDeletedTask = null;
+    let activeReminderTaskId = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors inside restricted frames
+      }
+    }
+
+    // ===================== WEB AUDIO SYNTH =====================
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, type = 'sine', gainPeak = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+
+    function playSound(kind = 'complete') {
+      if (!state.soundEnabled) return;
+      try {
+        const theme = state.soundTheme || 'chime';
+
+        if (kind === 'uncheck') {
+          playTone(320, 0, 0.09, 'triangle', 0.07);
+          playTone(250, 0.05, 0.1, 'triangle', 0.05);
+          return;
+        }
+        if (kind === 'water') {
+          playTone(460, 0, 0.08, 'sine', 0.1);
+          playTone(690, 0.05, 0.12, 'sine', 0.11);
+          return;
+        }
+        if (kind === 'reminder') {
+          playTone(660, 0, 0.22, 'sine', 0.15);
+          playTone(880, 0.2, 0.25, 'sine', 0.14);
+          playTone(660, 0.48, 0.3, 'sine', 0.12);
+          return;
+        }
+        if (kind === 'fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => playTone(n, i * 0.09, 0.42, 'triangle', 0.15));
+          return;
+        }
+        if (kind === 'save') {
+          playTone(523.25, 0, 0.14, 'sine', 0.1);
+          playTone(659.25, 0.08, 0.22, 'sine', 0.11);
+          return;
+        }
+
+        // Task complete sound by theme
+        if (theme === 'bell') {
+          playTone(880, 0, 0.35, 'sine', 0.14);
+          playTone(1318.5, 0.04, 0.3, 'sine', 0.08);
+          playTone(1760, 0.09, 0.45, 'sine', 0.06);
+        } else if (theme === 'marimba') {
+          playTone(440, 0, 0.12, 'triangle', 0.16);
+          playTone(554.37, 0.07, 0.14, 'triangle', 0.16);
+          playTone(659.25, 0.14, 0.2, 'triangle', 0.15);
+        } else {
+          // Gentle chime
+          playTone(523.25, 0, 0.26, 'sine', 0.13);
+          playTone(659.25, 0.07, 0.3, 'sine', 0.12);
+          playTone(783.99, 0.14, 0.36, 'sine', 0.1);
+        }
+      } catch (e) {
+        // Silent fail if audio blocked
+      }
+    }
+
+    function burstConfetti(big = false) {
+      if (typeof confetti !== 'function') return;
+      try {
+        confetti({
+          particleCount: big ? 110 : 32,
+          spread: big ? 80 : 50,
+          origin: { y: big ? 0.55 : 0.7 },
+          colors: ['#0d9488', '#10b981', '#f59e0b', '#38bdf8'],
+        });
+      } catch (e) {}
+    }
+
+    // ===================== HELPERS =====================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatTime12h(timeStr) {
+      if (!timeStr) return '';
+      const [hRaw, mRaw] = timeStr.split(':');
+      const h = parseInt(hRaw, 10);
+      if (Number.isNaN(h)) return timeStr;
+      const period = h >= 12 ? 'م' : 'ص';
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${mRaw} ${period}`;
+    }
+
+    function showToast(msg, opts = {}) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const typeCls = opts.type === 'amber'
+        ? 'bg-amber-600 text-white'
+        : opts.type === 'rose'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 dark:bg-slate-700 text-white';
+
+      el.className = `pointer-events-auto toast-in flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${typeCls}`;
+      el.innerHTML = `<span class="leading-snug">${escapeHtml(msg)}</span>`;
+
+      if (opts.undoFn) {
+        const btn = document.createElement('button');
+        btn.className = 'px-2 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white shrink-0 transition';
+        btn.textContent = 'تراجع';
+        btn.addEventListener('click', () => {
+          opts.undoFn();
+          el.remove();
+        });
+        el.appendChild(btn);
+      }
+
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, opts.duration || 3200);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    // ===================== CLOCK & GREETING =====================
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const greeting = h < 12 ? 'صباح الخير' : h < 17 ? 'مساء الخير' : 'مساء النور';
+      const dateStr = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+      document.getElementById('live-clock').textContent = timeStr;
+      document.getElementById('greeting-date').textContent = `${greeting} • ${dateStr}`;
+
+      checkScheduledReminders(now);
+    }
+
+    function checkScheduledReminders(now) {
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const current = `${hh}:${mm}`;
+
+      for (const task of state.tasks) {
+        if (!task.completed && task.reminder && task.time === current) {
+          const fireKey = `${state.dateKey}-${task.id}-${current}`;
+          if (!state.firedReminders.includes(fireKey)) {
+            state.firedReminders.push(fireKey);
+            saveState();
+            triggerReminderBanner(task);
+          }
+        }
+      }
+    }
+
+    function triggerReminderBanner(task) {
+      activeReminderTaskId = task.id;
+      const banner = document.getElementById('reminder-banner');
+      document.getElementById('reminder-banner-text').textContent = `${task.title}${task.time ? ' (' + formatTime12h(task.time) + ')' : ''}`;
+      banner.classList.remove('hidden');
+      playSound('reminder');
+
+      // Try native Notification API if enabled
+      if (state.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('تذكير من يومي', { body: task.title });
+        } catch (e) {}
+      }
+    }
+
+    // ===================== RENDERING =====================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.darkMode) html.classList.add('dark');
+      else html.classList.remove('dark');
+
+      const themeIcon = document.getElementById('theme-icon');
+      themeIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+
+      const soundIcon = document.getElementById('sound-icon');
+      soundIcon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+      document.getElementById('sound-theme').value = state.soundTheme || 'chime';
+
+      const notifDot = document.getElementById('notif-dot');
+      notifDot.classList.toggle('hidden', !state.notificationsEnabled);
+
+      refreshIcons();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.classList.toggle('border-brand-600', isActive);
+        btn.classList.toggle('text-brand-700', isActive);
+        btn.classList.toggle('dark:text-brand-300', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-slate-500', !isActive);
+        btn.classList.toggle('dark:text-slate-400', !isActive);
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+      refreshIcons();
+    }
+
+    function getFilteredTip() {
+      const mood = state.wellness.mood;
+      const pool = mood
+        ? [
+            ...TIPS_LIBRARY.filter(t => t.category === mood),
+            ...TIPS_LIBRARY.filter(t => t.category !== mood),
+          ]
+        : TIPS_LIBRARY;
+      const idx = state.tipIndex % pool.length;
+      return pool[idx];
+    }
+
+    function renderProgressAndTip() {
+      const total = state.tasks.length;
+      const done = state.tasks.filter(t => t.completed).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      const circumference = 201.06;
+      const offset = circumference - (circumference * pct) / 100;
+
+      document.getElementById('progress-ring').style.strokeDashoffset = offset;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('progress-summary').textContent = `${done} من ${total} مهام`;
+      document.getElementById('tab-tasks-badge').textContent = `${done}/${total}`;
+      document.getElementById('points-count').textContent = done * 10 + state.waterCups * 2 + state.eatenFruits.length * 5;
+      document.getElementById('water-mini-count').textContent = `${state.waterCups}/8`;
+
+      // Tip
+      const tip = getFilteredTip();
+      document.getElementById('daily-tip-text').textContent = tip.text;
+      document.getElementById('daily-tip-tag').textContent = `تصنيف النصيحة: ${tip.tag}`;
+
+      // Quick mood highlight
+      const activeMood = MOODS.find(m => m.id === state.wellness.mood);
+      document.querySelectorAll('.quick-mood-btn').forEach(btn => {
+        const isSelected = btn.dataset.quickMood === state.wellness.mood;
+        btn.classList.toggle('bg-brand-100', isSelected);
+        btn.classList.toggle('dark:bg-brand-900/50', isSelected);
+        btn.classList.toggle('ring-2', isSelected);
+        btn.classList.toggle('ring-brand-500', isSelected);
+      });
+      const qFeedback = document.getElementById('quick-mood-feedback');
+      qFeedback.textContent = activeMood ? `${activeMood.label} — اضغط التفاصيل لتخصيص يومك.` : 'اضغط على الإيموجي وسجل حالتك.';
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      container.innerHTML = Object.entries(CATEGORIES).map(([key, info]) => {
+        const count = key === 'all'
+          ? state.tasks.length
+          : state.tasks.filter(t => t.category === key).length;
+        const active = state.activeCategory === key;
+        const cls = active
+          ? 'bg-brand-600 text-white border-brand-600'
+          : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-brand-400';
+        return `
+          <button data-cat="${key}" class="cat-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition ${cls}">
+            <i data-lucide="${info.icon}" class="w-3.5 h-3.5"></i>
+            <span>${info.label}</span>
+            <span class="opacity-80">(${count})</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTasks() {
+      const searchVal = (document.getElementById('task-search').value || '').trim().toLowerCase();
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      const filtered = state.tasks.filter(t => {
+        if (state.activeCategory !== 'all' && t.category !== state.activeCategory) return false;
+        if (state.statusFilter === 'pending' && t.completed) return false;
+        if (state.statusFilter === 'done' && !t.completed) return false;
+        if (searchVal) {
+          const hay = `${t.title} ${t.notes || ''}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('tasks-container');
+      const emptyEl = document.getElementById('tasks-empty');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      container.innerHTML = filtered.map((task, idx) => {
+        const cat = CATEGORIES[task.category] || CATEGORIES.personal;
+        const catCls = CATEGORY_BADGE[task.category] || CATEGORY_BADGE.personal;
+        const pri = PRIORITY_INFO[task.priority] || PRIORITY_INFO.medium;
+
+        let timePassed = false;
+        if (task.time && !task.completed) {
+          const [h, m] = task.time.split(':').map(Number);
+          if (!Number.isNaN(h) && !Number.isNaN(m)) {
+            timePassed = (h * 60 + m) < nowMinutes;
+          }
+        }
+
+        const timeBadge = task.time ? `
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+            timePassed
+              ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+              : 'bg-slate-100 text-slate-600 dark:bg-slate-700/70 dark:text-slate-300'
+          }">
+            <i data-lucide="${task.reminder ? 'bell-ring' : 'clock'}" class="w-3 h-3"></i>
+            ${formatTime12h(task.time)}
+          </span>
+        ` : '';
+
+        return `
+          <div class="card task-card p-3.5 sm:p-4 flex items-start gap-3 ${task.completed ? 'task-done' : ''}" data-task-id="${escapeHtml(task.id)}">
+            <!-- Checkbox -->
+            <button data-action="toggle" data-id="${escapeHtml(task.id)}" aria-label="إنجاز المهمة" class="mt-0.5 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
+              task.completed
+                ? 'bg-brand-600 border-brand-600 text-white check-pop'
+                : 'border-slate-300 dark:border-slate-600 hover:border-brand-500 bg-white dark:bg-slate-900'
+            }">
+              ${task.completed ? '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>' : ''}
+            </button>
+
+            <!-- Content -->
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm sm:text-base font-bold ${task.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-900 dark:text-white'}">
+                  ${escapeHtml(task.title)}
+                </span>
+              </div>
+              ${task.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${escapeHtml(task.notes)}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${catCls}">
+                  ${cat.label}
+                </span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${pri.cls}">${pri.label}</span>
+                ${timeBadge}
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row items-center gap-1 shrink-0">
+              <button data-action="move-up" data-id="${escapeHtml(task.id)}" title="تحريك لأعلى" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+              </button>
+              <button data-action="move-down" data-id="${escapeHtml(task.id)}" title="تحريك لأسفل" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </button>
+              <button data-action="remind" data-id="${escapeHtml(task.id)}" title="تجربة التذكير الصوتي" class="p-1.5 rounded-lg text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition">
+                <i data-lucide="bell" class="w-4 h-4"></i>
+              </button>
+              <button data-action="edit" data-id="${escapeHtml(task.id)}" title="تعديل المهمة" class="p-1.5 rounded-lg text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-900/30 transition">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button data-action="delete" data-id="${escapeHtml(task.id)}" title="حذف المهمة" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    function renderWellness() {
+      // Mood buttons
+      const moodGrid = document.getElementById('wellness-mood-grid');
+      moodGrid.innerHTML = MOODS.map(m => {
+        const selected = state.wellness.mood === m.id;
+        return `
+          <button type="button" data-mood="${m.id}" class="mood-select-btn p-2.5 rounded-xl border text-center transition flex flex-col items-center gap-1 ${
+            selected
+              ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/40 ring-2 ring-brand-500/40'
+              : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 hover:border-brand-300'
+          }">
+            <span class="text-2xl">${m.emoji}</span>
+            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${m.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Energy
+      document.getElementById('energy-range').value = state.wellness.energy || 7;
+      document.getElementById('energy-label').textContent = `${state.wellness.energy || 7} / 10`;
+
+      // Sleep
+      document.querySelectorAll('.sleep-btn').forEach(btn => {
+        const active = btn.dataset.sleep === state.wellness.sleep;
+        btn.className = `sleep-btn py-2 px-3 rounded-xl border text-xs font-bold transition ${
+          active
+            ? 'border-brand-500 bg-brand-600 text-white'
+            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-brand-400'
+        }`;
+      });
+
+      // Tags
+      const tagsContainer = document.getElementById('state-tags');
+      tagsContainer.innerHTML = STATE_TAGS.map(tag => {
+        const active = (state.wellness.tags || []).includes(tag);
+        return `
+          <button type="button" data-tag="${escapeHtml(tag)}" class="state-tag-btn px-3 py-1.5 rounded-full border text-xs font-bold transition ${
+            active
+              ? 'border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-200'
+              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-400'
+          }">${escapeHtml(tag)}</button>
+        `;
+      }).join('');
+
+      document.getElementById('wellness-note').value = state.wellness.note || '';
+
+      // Personalized response
+      const activeMood = MOODS.find(m => m.id === state.wellness.mood);
+      if (activeMood) {
+        document.getElementById('response-emoji').textContent = activeMood.emoji;
+        document.getElementById('response-title').textContent = activeMood.replyTitle;
+        let extra = '';
+        if (state.wellness.sleep === 'lt5') extra = ' + بما إن نومك قليل النهارده، حاول تبعد عن الكافيين بالليل وتعوض النوم بدري.';
+        else if (state.wellness.energy <= 4) extra = ' + طاقتك حالياً منخفضة، اشتغل بأسلوب 20 دقيقة عمل و5 راحة.';
+        document.getElementById('response-body').textContent = activeMood.reply + extra;
+        document.getElementById('response-time').textContent = state.wellness.updatedAt ? `آخر تحديث: ${state.wellness.updatedAt}` : 'تم الاختيار';
+      }
+
+      // Water tracker
+      document.getElementById('water-label').textContent = `${state.waterCups} / 8 أكواب`;
+      const cupsEl = document.getElementById('water-cups');
+      cupsEl.innerHTML = Array.from({ length: 8 }, (_, i) => {
+        const filled = i < state.waterCups;
+        return `
+          <button type="button" data-cup="${i + 1}" class="water-cup-btn h-12 rounded-xl border-2 flex flex-col items-center justify-center transition ${
+            filled
+              ? 'bg-sky-500 border-sky-500 text-white shadow-sm'
+              : 'bg-sky-50/40 dark:bg-slate-900 border-sky-200 dark:border-slate-700 text-sky-400 hover:border-sky-400'
+          }">
+            <i data-lucide="droplet" class="w-4 h-4 ${filled ? 'fill-current' : ''}"></i>
+            <span class="text-[10px] font-bold">${i + 1}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Tailored tips
+      const tipsList = document.getElementById('tailored-tips-list');
+      const relevant = [];
+      if (state.wellness.mood) {
+        relevant.push(...TIPS_LIBRARY.filter(t => t.category === state.wellness.mood));
+      }
+      relevant.push(
+        TIPS_LIBRARY.find(t => t.tag === 'شوب دروينج'),
+        TIPS_LIBRARY.find(t => t.tag === 'حصر هندسي'),
+        TIPS_LIBRARY.find(t => t.tag === 'روحانيات'),
+        TIPS_LIBRARY.find(t => t.tag === 'صحة المكتب'),
+      );
+      const uniqueTips = [...new Map(relevant.filter(Boolean).map(t => [t.text, t])).values()].slice(0, 4);
+
+      tipsList.innerHTML = uniqueTips.map(t => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+          <span class="text-[10px] font-extrabold text-brand-700 dark:text-brand-300 bg-brand-100/70 dark:bg-brand-900/40 px-2 py-0.5 rounded-full">${escapeHtml(t.tag)}</span>
+          <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtml(t.text)}</p>
+        </div>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    function renderNutrition() {
+      document.getElementById('fruit-servings-count').textContent = `${state.eatenFruits.length} / 3`;
+
+      // Fruits grid
+      const fruitsGrid = document.getElementById('fruits-grid');
+      fruitsGrid.innerHTML = WINTER_FRUITS.map(f => {
+        const eaten = state.eatenFruits.includes(f.id);
+        return `
+          <button type="button" data-fruit-id="${f.id}" class="fruit-card card p-4 text-right flex flex-col justify-between gap-2.5 transition ${
+            eaten ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-900/25 ring-1 ring-emerald-500' : 'hover:border-brand-400'
+          }">
+            <div class="flex items-start justify-between gap-2 w-full">
+              <span class="text-3xl">${f.emoji}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                eaten
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+              }">${eaten ? 'أكلتها اليوم ✓' : 'سجّلها'}</span>
+            </div>
+            <div class="space-y-0.5">
+              <p class="text-sm font-extrabold text-slate-900 dark:text-white">${f.name}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-300">${f.benefit}</p>
+            </div>
+            <p class="text-[11px] font-semibold text-brand-700 dark:text-brand-400">${f.time}</p>
+          </button>
+        `;
+      }).join('');
+
+      // Meal filters
+      document.querySelectorAll('.meal-filter-btn').forEach(btn => {
+        const active = btn.dataset.mealFilter === state.mealFilter;
+        btn.className = `meal-filter-btn px-3 py-1 rounded-full text-xs font-bold transition whitespace-nowrap ${
+          active
+            ? 'bg-brand-600 text-white'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+      });
+
+      // Meals grid
+      const filteredMeals = state.mealFilter === 'all'
+        ? HEALTHY_MEALS
+        : HEALTHY_MEALS.filter(m => m.type === state.mealFilter);
+
+      document.getElementById('meals-grid').innerHTML = filteredMeals.map(m => `
+        <div class="card p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">${m.typeLabel}</span>
+              <span class="text-[11px] text-slate-400 font-semibold inline-flex items-center gap-1">
+                <i data-lucide="timer" class="w-3 h-3"></i>
+                ${m.prep}
+              </span>
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${m.title}</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${m.desc}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/70">
+            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">${m.tag}</span>
+            <button type="button" data-add-meal="${m.id}" class="add-meal-task-btn inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-brand-600 hover:text-white text-slate-700 dark:text-slate-200 transition">
+              <i data-lucide="plus" class="w-3 h-3"></i>
+              <span>أضف كمهمة</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderProgressAndTip();
+      renderCategoryFilters();
+      renderTasks();
+      renderWellness();
+      renderNutrition();
+    }
+
+    // ===================== MODAL FUNCTIONS =====================
+    function openTaskModal(task = null) {
+      const modal = document.getElementById('task-modal');
+      document.getElementById('modal-title').textContent = task ? 'تعديل المهمة' : 'إضافة مهمة جديدة';
+      document.getElementById('edit-task-id').value = task ? task.id : '';
+      document.getElementById('input-title').value = task ? task.title : '';
+      document.getElementById('input-category').value = task ? task.category : 'engineering';
+      document.getElementById('input-priority').value = task ? task.priority : 'medium';
+      document.getElementById('input-time').value = task ? (task.time || '') : '';
+      document.getElementById('input-reminder').checked = task ? Boolean(task.reminder) : true;
+      document.getElementById('input-notes').value = task ? (task.notes || '') : '';
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('input-title').focus(), 50);
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+    }
+
+    // ===================== EVENT HANDLERS =====================
+    function bindEvents() {
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-open-wellness').addEventListener('click', () => switchTab('wellness'));
+      document.getElementById('water-mini').addEventListener('click', () => switchTab('wellness'));
+
+      // Header toggles
+      document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        applyTheme();
+        if (state.soundEnabled) playSound('save');
+        showToast(state.soundEnabled ? 'تم تشغيل الأصوات التفاعلية' : 'تم كتم الأصوات');
+      });
+
+      document.getElementById('sound-theme').addEventListener('change', e => {
+        state.soundTheme = e.target.value;
+        saveState();
+        playSound('complete');
+        showToast('تم تغيير نغمة الإنجاز');
+      });
+
+      document.getElementById('btn-test-sound').addEventListener('click', () => {
+        if (!state.soundEnabled) {
+          state.soundEnabled = true;
+          applyTheme();
+        }
+        playSound('complete');
+        showToast('دي نغمة الإنجاز الحالية!');
+      });
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('btn-notif-toggle').addEventListener('click', () => {
+        if (state.notificationsEnabled) {
+          state.notificationsEnabled = false;
+          saveState();
+          applyTheme();
+          showToast('تم إيقاف تنبيهات المتصفح (التذكير الداخلي لسه شغال)');
+          return;
+        }
+        state.notificationsEnabled = true;
+        saveState();
+        applyTheme();
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') showToast('ممتاز! هيبعتلك تنبيهات في ميعاد كل مهمة.');
+            else showToast('التذكير الصوتي والشريط العلوي شغالين جوه الصفحة!');
+          }).catch(() => {
+            showToast('التذكير الصوتي والشريط العلوي شغالين جوه الصفحة!');
+          });
+        } else {
+          playSound('reminder');
+          showToast('التذكير الصوتي مفعّل في ميعاد كل مهمة.');
+        }
+      });
+
+      // Reminder Banner
+      document.getElementById('reminder-dismiss-btn').addEventListener('click', () => {
+        document.getElementById('reminder-banner').classList.add('hidden');
+      });
+
+      document.getElementById('reminder-done-btn').addEventListener('click', () => {
+        document.getElementById('reminder-banner').classList.add('hidden');
+        if (activeReminderTaskId) {
+          const task = state.tasks.find(t => t.id === activeReminderTaskId);
+          if (task && !task.completed) {
+            toggleTaskComplete(task.id);
+          }
+          activeReminderTaskId = null;
+        }
+      });
+
+      // Daily tip refresh
+      document.getElementById('btn-next-tip').addEventListener('click', () => {
+        state.tipIndex += 1;
+        saveState();
+        renderProgressAndTip();
+      });
+
+      // Quick mood buttons
+      document.getElementById('quick-mood-row').addEventListener('click', e => {
+        const btn = e.target.closest('.quick-mood-btn');
+        if (!btn) return;
+        state.wellness.mood = btn.dataset.quickMood;
+        state.wellness.updatedAt = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        playSound('save');
+        renderProgressAndTip();
+        renderWellness();
+        const m = MOODS.find(x => x.id === state.wellness.mood);
+        showToast(`${m.emoji} تم تسجيل حالتك: ${m.label}`);
+      });
+
+      // Search & filters
+      document.getElementById('task-search').addEventListener('input', () => renderTasks());
+      document.getElementById('status-filter').addEventListener('change', e => {
+        state.statusFilter = e.target.value;
+        saveState();
+        renderTasks();
+      });
+
+      document.getElementById('category-filters').addEventListener('click', e => {
+        const chip = e.target.closest('.cat-chip');
+        if (!chip) return;
+        state.activeCategory = chip.dataset.cat;
+        saveState();
+        renderCategoryFilters();
+        renderTasks();
+      });
+
+      // Add Task button
+      document.getElementById('btn-add-task').addEventListener('click', () => openTaskModal(null));
+      document.getElementById('modal-close').addEventListener('click', closeTaskModal);
+      document.getElementById('modal-cancel').addEventListener('click', closeTaskModal);
+
+      // Click outside modal to close
+      document.getElementById('task-modal').addEventListener('click', e => {
+        if (e.target.id === 'task-modal') closeTaskModal();
+      });
+
+      // Save Task Form
+      document.getElementById('task-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('edit-task-id').value;
+        const title = document.getElementById('input-title').value.trim();
+        if (!title) return;
+
+        const payload = {
+          title,
+          category: document.getElementById('input-category').value,
+          priority: document.getElementById('input-priority').value,
+          time: document.getElementById('input-time').value,
+          reminder: document.getElementById('input-reminder').checked,
+          notes: document.getElementById('input-notes').value.trim(),
+        };
+
+        if (id) {
+          const idx = state.tasks.findIndex(t => t.id === id);
+          if (idx > -1) state.tasks[idx] = { ...state.tasks[idx], ...payload };
+          showToast('تم تعديل المهمة بنجاح');
+        } else {
+          state.tasks.unshift({
+            id: 't-' + Date.now(),
+            ...payload,
+            completed: false,
+          });
+          showToast('تمت إضافة المهمة ليومك');
+        }
+
+        saveState();
+        playSound('save');
+        closeTaskModal();
+        renderProgressAndTip();
+        renderCategoryFilters();
+        renderTasks();
+      });
+
+      // Task actions delegation
+      document.getElementById('tasks-container').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'toggle') {
+          toggleTaskComplete(id);
+        } else if (action === 'edit') {
+          const task = state.tasks.find(t => t.id === id);
+          if (task) openTaskModal(task);
+        } else if (action === 'delete') {
+          const idx = state.tasks.findIndex(t => t.id === id);
+          if (idx > -1) {
+            lastDeletedTask = { task: state.tasks[idx], idx };
+            state.tasks.splice(idx, 1);
+            saveState();
+            renderProgressAndTip();
+            renderCategoryFilters();
+            renderTasks();
+            showToast('تم حذف المهمة', {
+              undoFn: () => {
+                if (lastDeletedTask) {
+                  state.tasks.splice(lastDeletedTask.idx, 0, lastDeletedTask.task);
+                  lastDeletedTask = null;
+                  saveState();
+                  renderProgressAndTip();
+                  renderCategoryFilters();
+                  renderTasks();
+                }
+              }
+            });
+          }
+        } else if (action === 'remind') {
+          const task = state.tasks.find(t => t.id === id);
+          if (task) triggerReminderBanner(task);
+        } else if (action === 'move-up' || action === 'move-down') {
+          const idx = state.tasks.findIndex(t => t.id === id);
+          if (idx === -1) return;
+          const targetIdx = action === 'move-up' ? idx - 1 : idx + 1;
+          if (targetIdx < 0 || targetIdx >= state.tasks.length) return;
+          const temp = state.tasks[idx];
+          state.tasks[idx] = state.tasks[targetIdx];
+          state.tasks[targetIdx] = temp;
+          saveState();
+          renderTasks();
+        }
+      });
+
+      // Reset Day Modal
+      document.getElementById('btn-reset-day').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.tasks = state.tasks.map(t => ({ ...t, completed: false }));
+        state.waterCups = 0;
+        state.eatenFruits = [];
+        state.firedReminders = [];
+        saveState();
+        document.getElementById('reset-modal').classList.add('hidden');
+        playSound('save');
+        renderAll();
+        showToast('يوم جديد ومبارك! كل العدادات اتصفرت.');
+      });
+
+      // Wellness Tab events
+      document.getElementById('wellness-mood-grid').addEventListener('click', e => {
+        const btn = e.target.closest('.mood-select-btn');
+        if (!btn) return;
+        state.wellness.mood = btn.dataset.mood;
+        saveState();
+        renderWellness();
+        renderProgressAndTip();
+      });
+
+      document.getElementById('energy-range').addEventListener('input', e => {
+        const val = parseInt(e.target.value, 10);
+        state.wellness.energy = val;
+        document.getElementById('energy-label').textContent = `${val} / 10`;
+      });
+
+      document.getElementById('sleep-options').addEventListener('click', e => {
+        const btn = e.target.closest('.sleep-btn');
+        if (!btn) return;
+        state.wellness.sleep = btn.dataset.sleep;
+        saveState();
+        renderWellness();
+      });
+
+      document.getElementById('state-tags').addEventListener('click', e => {
+        const btn = e.target.closest('.state-tag-btn');
+        if (!btn) return;
+        const tag = btn.dataset.tag;
+        const idx = state.wellness.tags.indexOf(tag);
+        if (idx > -1) state.wellness.tags.splice(idx, 1);
+        else state.wellness.tags.push(tag);
+        saveState();
+        renderWellness();
+      });
+
+      document.getElementById('btn-save-wellness').addEventListener('click', () => {
+        state.wellness.note = document.getElementById('wellness-note').value.trim();
+        state.wellness.energy = parseInt(document.getElementById('energy-range').value, 10);
+        state.wellness.updatedAt = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        if (!state.wellness.mood) state.wellness.mood = 'good';
+        saveState();
+        playSound('save');
+        renderWellness();
+        renderProgressAndTip();
+        showToast('تم حفظ حالتك وتحديث النصائح المناسبة ليك!');
+      });
+
+      // Water tracker
+      document.getElementById('water-cups').addEventListener('click', e => {
+        const btn = e.target.closest('.water-cup-btn');
+        if (!btn) return;
+        const cupNum = parseInt(btn.dataset.cup, 10);
+        state.waterCups = (state.waterCups === cupNum) ? cupNum - 1 : cupNum;
+        saveState();
+        playSound('water');
+        renderWellness();
+        renderProgressAndTip();
+        if (state.waterCups === 8) {
+          burstConfetti(true);
+          showToast('عاش جداً! خلّصت هدف المياه اليومي (8 أكواب)');
+        }
+      });
+
+      // Nutrition Tab events
+      document.getElementById('fruits-grid').addEventListener('click', e => {
+        const card = e.target.closest('.fruit-card');
+        if (!card) return;
+        const id = card.dataset.fruitId;
+        const idx = state.eatenFruits.indexOf(id);
+        if (idx > -1) {
+          state.eatenFruits.splice(idx, 1);
+          playSound('uncheck');
+        } else {
+          state.eatenFruits.push(id);
+          playSound('complete');
+          if (state.eatenFruits.length === 3) {
+            burstConfetti(false);
+            showToast('ممتاز! حققت هدف 3 حصص فاكهة شتوية النهارده');
+          }
+        }
+        saveState();
+        renderNutrition();
+        renderProgressAndTip();
+      });
+
+      document.getElementById('meal-filters').addEventListener('click', e => {
+        const btn = e.target.closest('.meal-filter-btn');
+        if (!btn) return;
+        state.mealFilter = btn.dataset.mealFilter;
+        saveState();
+        renderNutrition();
+      });
+
+      document.getElementById('meals-grid').addEventListener('click', e => {
+        const btn = e.target.closest('.add-meal-task-btn');
+        if (!btn) return;
+        const meal = HEALTHY_MEALS.find(m => m.id === btn.dataset.addMeal);
+        if (!meal) return;
+        state.tasks.push({
+          id: 't-' + Date.now(),
+          title: `وجبة ${meal.typeLabel}: ${meal.title}`,
+          category: 'health',
+          priority: 'low',
+          time: meal.type === 'breakfast' ? '09:00' : meal.type === 'lunch' ? '14:30' : meal.type === 'dinner' ? '20:00' : '17:00',
+          reminder: false,
+          notes: meal.desc,
+          completed: false,
+        });
+        saveState();
+        playSound('save');
+        renderProgressAndTip();
+        renderCategoryFilters();
+        renderTasks();
+        showToast(`تمت إضافة "${meal.title}" لمهام اليوم!`);
+      });
+    }
+
+    function toggleTaskComplete(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.completed = !task.completed;
+      saveState();
+
+      if (task.completed) {
+        const allDone = state.tasks.length > 0 && state.tasks.every(t => t.completed);
+        if (allDone) {
+          playSound('fanfare');
+          burstConfetti(true);
+          showToast('ما شاء الله! خلّصت كل مهام اليوم 🎉');
+        } else {
+          playSound('complete');
+          burstConfetti(false);
+          showToast(`عاش! أنجزت: ${task.title}`);
+        }
+      } else {
+        playSound('uncheck');
+      }
+
+      renderProgressAndTip();
+      renderTasks();
+    }
+
+    // ===================== PWA INSTALL & OFFLINE SUPPORT =====================
+    let deferredInstallPrompt = null;
+
+    function initPWA() {
+      // Dynamic manifest fallback when opened as single file
+      if (!document.querySelector('link[rel="manifest"]')) {
+        try {
+          const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Cpath d='M62 99l24 24 46-52' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+          const manifest = {
+            name: 'يومي — مهامك وصحتك',
+            short_name: 'يومي',
+            description: 'تطبيق مهام يومية تفاعلي مع تذكيرات وأصوات وحالة صحية وتغذية',
+            lang: 'ar',
+            dir: 'rtl',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#f6f7f4',
+            theme_color: '#0d9488',
+            icons: [{ src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (e) {}
+      }
+
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const nativeBtn = document.getElementById('btn-trigger-native-install');
+        if (nativeBtn) nativeBtn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        showToast('تم تثبيت «يومي» على جهازك بنجاح! 🎉');
+        document.getElementById('install-modal').classList.add('hidden');
+      });
+
+      // Register service worker if hosted over https/http
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const openInstall = () => {
+        document.getElementById('install-modal').classList.remove('hidden');
+        refreshIcons();
+      };
+      const closeInstall = () => {
+        document.getElementById('install-modal').classList.add('hidden');
+      };
+
+      document.getElementById('btn-install-app').addEventListener('click', openInstall);
+      document.getElementById('install-modal-close').addEventListener('click', closeInstall);
+      document.getElementById('install-modal-ok').addEventListener('click', closeInstall);
+      document.getElementById('install-modal').addEventListener('click', e => {
+        if (e.target.id === 'install-modal') closeInstall();
+      });
+
+      document.getElementById('btn-trigger-native-install').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (e) {}
+        deferredInstallPrompt = null;
+        document.getElementById('btn-trigger-native-install').classList.add('hidden');
+      });
+    }
+
+    // ===================== INIT =====================
+    document.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      document.getElementById('status-filter').value = state.statusFilter || 'all';
+      bindEvents();
+      switchTab(state.activeTab || 'tasks');
+      renderAll();
+      updateClock();
+      setInterval(updateClock, 20000);
+    });
+  </script>
+</body>
+</html>
